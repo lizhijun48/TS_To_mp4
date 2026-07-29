@@ -1,0 +1,10 @@
+include README.md
+include LICENSE
+include requirements.txt
+graft src
+graft tests
+graft examples
+prune build
+prune dist
+prune __pycache__
+prune *.egg-info
