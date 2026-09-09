@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-interactive", action="store_true",
                    help="非交互模式，跳过手动选择，自动处理全部文件夹")
     p.add_argument("--key", default=None,
-                   help="密钥文件路径；默认自动发现 index 目录下的 .key")
+                   help="密钥文件路径；不指定则自动递归搜索 index 及其同级（视频源）目录下所有 .key 文件")
     p.add_argument("--iv", default=None,
                    help="IV：十六进制串或 IV 文件路径；省略则 IV=key（兼容旧源）")
     p.add_argument("--ffmpeg", default="ffmpeg",

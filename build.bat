@@ -50,11 +50,25 @@ for %%I in (ffmpeg.exe) do set "FF=%%~$PATH:I"
 if defined FF (
     if exist "%FF%" (
         copy "%FF%" "dist\ts2mp4\ffmpeg.exe" /y >nul
-        echo Bundled ffmpeg.exe
+        echo Bundled ffmpeg.exe from PATH
+        goto :launch
     )
-) else (
-    echo WARNING: ffmpeg.exe not found in PATH. Copy it manually to dist\ts2mp4\
 )
+rem PATH 中无 ffmpeg 时，使用项目根目录保留的 ffmpeg.exe 兜底
+if exist "ffmpeg.exe" (
+    copy "ffmpeg.exe" "dist\ts2mp4\ffmpeg.exe" /y >nul
+    echo Bundled local ffmpeg.exe (project root)
+    goto :launch
+)
+if exist "dist\ts2mp4\ffmpeg.exe" (
+    echo ffmpeg.exe already present in dist, skip copy
+    goto :launch
+)
+echo WARNING: ffmpeg.exe not found in PATH or project root.
+echo          Please place ffmpeg.exe in project root or dist\ts2mp4\.
+
+:launch
+
 
 > "dist\ts2mp4\start_gui.bat" echo @echo off
 >> "dist\ts2mp4\start_gui.bat" echo cd /d "%%~dp0"

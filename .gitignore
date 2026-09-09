@@ -22,6 +22,12 @@ dist/
 backend/uploads/
 *.log
 
+# PyInstaller 中间产物（构建缓存，非交付物）
+build/
+
+# 项目内保留的本地 ffmpeg 副本（大文件，仅本机使用，不进版本库）
+ffmpeg.exe
+
 # OS
 .DS_Store
 Thumbs.db

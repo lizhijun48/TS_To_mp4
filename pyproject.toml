@@ -4,7 +4,7 @@ build-backend = "setuptools.backends._legacy:_Backend"
 
 [project]
 name = "ts2mp4"
-version = "2.0.0"
+version = "2.1.0"
 description = "TS 分片批量解密 / 合并为 MP4 工具"
 readme = "README.md"
 license = { text = "MIT" }

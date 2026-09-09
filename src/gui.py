@@ -46,29 +46,38 @@ class App:
         tk.Button(root, text="选择", command=self._pick_output).grid(
             row=1, column=2, padx=4)
 
+        # 密钥文件行（可选；留空则自动搜索 index 及其同级目录下的 .key）
+        tk.Label(root, text="密钥文件(可选):").grid(
+            row=2, column=0, sticky="w", padx=8, pady=6)
+        self.key_var = tk.StringVar()
+        tk.Entry(root, textvariable=self.key_var, width=62).grid(
+            row=2, column=1, padx=4)
+        tk.Button(root, text="选择", command=self._pick_key).grid(
+            row=2, column=2, padx=4)
+
         # 选项复选框
         self.single_var = tk.BooleanVar()
         tk.Checkbutton(
             root, text="仅处理单个 index 目录（否则批量处理其下所有视频）",
             variable=self.single_var,
-        ).grid(row=2, column=0, columnspan=3, sticky="w", padx=8)
+        ).grid(row=3, column=0, columnspan=3, sticky="w", padx=8)
 
         self.keep_var = tk.BooleanVar()
         tk.Checkbutton(
             root, text="保留源文件（不移到回收站）",
             variable=self.keep_var,
-        ).grid(row=3, column=0, columnspan=3, sticky="w", padx=8)
+        ).grid(row=4, column=0, columnspan=3, sticky="w", padx=8)
 
         # 开始按钮
         self.start_btn = tk.Button(
             root, text="开始转换", width=16, height=1,
             command=self._start, bg="#2e8b57", fg="white",
         )
-        self.start_btn.grid(row=4, column=1, pady=8)
+        self.start_btn.grid(row=5, column=1, pady=8)
 
         # 日志区域
         self.log = scrolledtext.ScrolledText(root, state="disabled", height=18)
-        self.log.grid(row=5, column=0, columnspan=3, padx=8, pady=8, sticky="nsew")
+        self.log.grid(row=6, column=0, columnspan=3, padx=8, pady=8, sticky="nsew")
 
         # 布局权重
         root.grid_rowconfigure(5, weight=1)
@@ -91,6 +100,12 @@ class App:
         if d:
             self.output_var.set(d)
 
+    def _pick_key(self) -> None:
+        f = filedialog.askopenfilename(
+            filetypes=[("密钥文件", "*.key"), ("所有文件", "*.*")])
+        if f:
+            self.key_var.set(f)
+
     def _log_line(self, text: str) -> None:
         """向日志区域追加一行文本（线程安全地操作 Tk 控件）。"""
         def _write():
@@ -112,14 +127,16 @@ class App:
         self.start_btn.configure(state="disabled")
         threading.Thread(
             target=self._run,
-            args=(in_dir, self.output_var.get().strip()),
+            args=(in_dir, self.output_var.get().strip(),
+                  self.key_var.get().strip()),
             daemon=True,
         ).start()
 
-    def _run(self, in_dir: str, out_dir: str) -> None:
+    def _run(self, in_dir: str, out_dir: str, key_path: str) -> None:
         old_print = builtins.print
         builtins.print = self._log_line
         try:
+            key_path = key_path or None
             if self.single_var.get():
                 if not out_dir:
                     out_dir = os.path.dirname(os.path.abspath(in_dir))
@@ -127,11 +144,13 @@ class App:
                     out_dir if out_dir.endswith(".mp4")
                     else os.path.join(out_dir, "output.mp4")
                 )
-                process_directory(in_dir, output_file, show_progress=False)
+                process_directory(in_dir, output_file, key_path=key_path,
+                                  show_progress=False)
             else:
                 process_multiple_directories(
                     in_dir, output_base_dir=out_dir or None,
-                    interactive=False, keep_source=self.keep_var.get(),
+                    interactive=False, key_path=key_path,
+                    keep_source=self.keep_var.get(),
                     show_progress=False,
                 )
             self._log_line("\n===== 全部完成 =====")
